@@ -91,6 +91,7 @@ export function SettingsServerDialog({
                 <Label htmlFor="settings-server-host">{t("SETTINGS_SET_SERVER_HOST")}</Label>
                 <Input
                   id="settings-server-host"
+                  dir="ltr"
                   value={serverHostDraft}
                   onChange={(event) => onServerHostDraftChange(event.target.value)}
                   placeholder={t("SETTINGS_TIP_PLACEHOLDER_HOST")}
@@ -100,6 +101,7 @@ export function SettingsServerDialog({
                 <Label htmlFor="settings-server-port">{t("SETTINGS_SET_SERVER_PORT")}</Label>
                 <Input
                   id="settings-server-port"
+                  dir="ltr"
                   value={serverPortDraft}
                   onChange={(event) => onServerPortDraftChange(event.target.value)}
                   placeholder={t("SETTINGS_TIP_PLACEHOLDER_PORT")}
@@ -107,12 +109,12 @@ export function SettingsServerDialog({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="settings-server-secret">{t("SETTINGS_SET_SERVER_SECRET")}</Label>
-                <div className="relative">
+                <div className="relative" dir="ltr">
                   <Input
                     id="settings-server-secret"
                     type={isSecretVisible ? "text" : "password"}
                     autoComplete="off"
-                    className="pr-10"
+                    className="pe-10"
                     value={serverSecretDraft}
                     onChange={(event) => onServerSecretDraftChange(event.target.value)}
                     placeholder={t("SETTINGS_TIP_PLACEHOLDER_SECRET")}
@@ -121,7 +123,7 @@ export function SettingsServerDialog({
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    className="absolute top-1/2 right-1 -translate-y-1/2"
+                    className="absolute top-1/2 end-1 -translate-y-1/2"
                     aria-label={t(isSecretVisible ? "SETTINGS_HIDE_SECRET" : "SETTINGS_SHOW_SECRET")}
                     onClick={() => setIsSecretVisible((prev) => !prev)}
                   >
