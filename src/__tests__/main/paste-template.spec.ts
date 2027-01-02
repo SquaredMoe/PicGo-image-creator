@@ -61,6 +61,18 @@ describe('pasteTemplate', () => {
     ])
   })
 
+  it.each([
+    [IPasteStyle.MARKDOWN, '![](https://img.example/icon%402x.png)'],
+    [IPasteStyle.HTML, '<img src="https://img.example/icon%402x.png"/>'],
+    [IPasteStyle.URL, 'https://img.example/icon%402x.png'],
+    [IPasteStyle.UBB, '[IMG]https://img.example/icon%402x.png[/IMG]'],
+    [IPasteStyle.CUSTOM, 'https://img.example/icon%402x.png']
+  ])('does not encode an already encoded URL again in %s output', (style, expected) => {
+    mocks.getConfig.mockImplementation(key => key === 'settings.encodeOutputURL' ? true : undefined)
+
+    expect(pasteTemplate(style, image('icon%402x.png'), undefined)).toBe(expected)
+  })
+
   it('keeps parentheses in URL, HTML, UBB, and custom output', () => {
     const item = image('photo).png')
 
@@ -68,6 +80,26 @@ describe('pasteTemplate', () => {
     expect(pasteTemplate(IPasteStyle.HTML, item, undefined)).toBe('<img src="https://img.example/photo).png"/>')
     expect(pasteTemplate(IPasteStyle.UBB, item, undefined)).toBe('[IMG]https://img.example/photo).png[/IMG]')
     expect(pasteTemplate(IPasteStyle.CUSTOM, item, '$fileName $url')).toBe('photo) https://img.example/photo).png')
+  })
+
+  it('replaces custom link placeholders in a single pass without expanding $ patterns', () => {
+    const item: ImgInfo = {
+      fileName: 'a$&b.png',
+      extname: '.png',
+      imgUrl: 'https://img.example/price$$100/$fileName.png'
+    }
+
+    expect(pasteTemplate(IPasteStyle.CUSTOM, item, '[$fileName]($url) $extName')).toBe(
+      '[a$&b](https://img.example/price$$100/$fileName.png) .png'
+    )
+  })
+
+  it('strips extname literally in custom links', () => {
+    const emptyExt: ImgInfo = { fileName: 'cost$', extname: '', imgUrl: 'https://img.example/cost$' }
+    const regexMetaExt: ImgInfo = { fileName: 'a.a+b', extname: '.a+b', imgUrl: 'https://img.example/a.a+b' }
+
+    expect(pasteTemplate(IPasteStyle.CUSTOM, emptyExt, '$fileName')).toBe('cost$')
+    expect(pasteTemplate(IPasteStyle.CUSTOM, regexMetaExt, '$fileName')).toBe('a')
   })
 
   it('copies one Markdown image per line in upload order', () => {
